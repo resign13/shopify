@@ -26,15 +26,15 @@ class OverdeliveryBoundaryTest(unittest.TestCase):
         db.ensure_database_ready()
         with db._connect() as conn:
             columns={r['column_name'] for r in conn.execute("SELECT column_name FROM information_schema.columns WHERE table_schema='public' AND table_name='product_size_prices'").fetchall()}
-            self.assertTrue({'stock','contract_pending','pending_inspection','pending_inbound','temporary_inbound','defective_pending'}.issubset(columns))
-            before=conn.execute('SELECT product_id,size_code,stock,contract_pending,pending_inspection,pending_inbound,temporary_inbound,defective_pending FROM product_size_prices ORDER BY product_id,size_code').fetchall()
+            self.assertTrue({'stock','contract_pending','pending_inspection','pending_inbound','temporary_stock','temporary_inbound','defective_pending'}.issubset(columns))
+            before=conn.execute('SELECT product_id,size_code,stock,contract_pending,pending_inspection,pending_inbound,temporary_stock,temporary_inbound,defective_pending FROM product_size_prices ORDER BY product_id,size_code').fetchall()
             ledger=conn.execute('SELECT * FROM inventory_overdelivery ORDER BY product_id,size_code').fetchall()
         db.ensure_database_ready();db.ensure_database_ready()
         # A standalone storefront can now execute the same production smoke
         # boundary read, rather than only constructing hypothetical payloads.
         self.assertIsInstance(db.list_products(),list)
         with db._connect() as conn:
-            self.assertEqual(conn.execute('SELECT product_id,size_code,stock,contract_pending,pending_inspection,pending_inbound,temporary_inbound,defective_pending FROM product_size_prices ORDER BY product_id,size_code').fetchall(),before)
+            self.assertEqual(conn.execute('SELECT product_id,size_code,stock,contract_pending,pending_inspection,pending_inbound,temporary_stock,temporary_inbound,defective_pending FROM product_size_prices ORDER BY product_id,size_code').fetchall(),before)
             self.assertEqual(conn.execute('SELECT * FROM inventory_overdelivery ORDER BY product_id,size_code').fetchall(),ledger)
 
 

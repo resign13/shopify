@@ -6,12 +6,13 @@ import inventory_policy
 
 class TemporaryInventoryBoundaryTest(unittest.TestCase):
     def test_nested_internal_quantity_is_removed_and_not_sellable(self):
-        internal = {'items': [{'stock': 0, 'temporaryInbound': 80, 'sizePrices': [
-            {'sizeCode': 'S', 'stock': 10, 'temporaryInbound': 30},
+        internal = {'items': [{'stock': 0, 'temporaryStock': 20, 'temporaryInbound': 80, 'sizePrices': [
+            {'sizeCode': 'S', 'stock': 10, 'temporaryStock': 20, 'temporaryInbound': 30},
             {'sizeCode': 'M', 'stock': -10, 'temporaryInbound': 50}]}],
-            'summary': {'stock': 0, 'availableStock': 10, 'temporaryInbound': 80}}
+            'summary': {'stock': 0, 'availableStock': 10, 'temporaryStock': 20, 'temporaryInbound': 80}}
         before = copy.deepcopy(internal)
         public = inventory_policy.public_inventory(internal)
+        self.assertNotIn('temporaryStock', repr(public))
         self.assertNotIn('temporaryInbound', repr(public))
         self.assertEqual(public['items'][0]['stock'], 10)
         self.assertEqual(public['items'][0]['sizePrices'][1]['stock'], 0)
